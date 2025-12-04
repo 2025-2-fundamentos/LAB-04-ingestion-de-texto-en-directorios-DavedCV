@@ -71,3 +71,34 @@ def pregunta_01():
 
 
     """
+    import zipfile
+    import os
+    import pandas as pd
+
+    zip_path = "files/input.zip"
+    extract_path = "files"
+
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(extract_path)
+
+    def process_dataset(dataset_type):
+        data = []
+        base_path = f"files/input/{dataset_type}"
+
+        for sentiment in ["negative", "positive", "neutral"]:
+            sentiment_path = os.path.join(base_path, sentiment)
+            if os.path.exists(sentiment_path):
+                for filename in sorted(os.listdir(sentiment_path)):
+                    if filename.endswith(".txt"):
+                        file_path = os.path.join(sentiment_path, filename)
+                        with open(file_path, "r", encoding="utf-8") as f:
+                            phrase = f.read().strip()
+                        data.append({"phrase": phrase, "target": sentiment})
+
+        df = pd.DataFrame(data)
+        output_dir = "files/output"
+        os.makedirs(output_dir, exist_ok=True)
+        df.to_csv(f"{output_dir}/{dataset_type}_dataset.csv", index=False)
+
+    process_dataset("train")
+    process_dataset("test")
